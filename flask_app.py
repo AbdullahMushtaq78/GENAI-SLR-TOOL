@@ -8,6 +8,7 @@ import os
 import re
 import markdown
 import logging
+import traceback
 import threading
 
 # Configure logging
@@ -16,6 +17,8 @@ logger = logging.getLogger(__name__)
 
 # Import main functionality
 from backend.main import demo_output, demo_output2, start_processing_SLR_pdf
+# Import single agent functionality
+from backend.main_single_agent import start_processing_SLR_pdf_single_agent
 from backend.SLR_GPT import SLR_GPT_Agent, SLR_GPT
 from backend.utils.progress_manager import progress_manager
 
@@ -85,7 +88,17 @@ def index():
                     try:
                         # Process the PDF and get results
                         
-                        raw_result, ocr = start_processing_SLR_pdf(pdf_path, paper_title)
+                        # ============================================
+                        # CHOOSE YOUR EVALUATION MODE:
+                        # ============================================
+                        
+                        # MULTI-AGENT MODE (6 societies, 27 agents total):
+                        # raw_result, ocr = start_processing_SLR_pdf(pdf_path, paper_title)
+                        
+                        # SINGLE-AGENT MODE (1 comprehensive agent):
+                        raw_result, ocr = start_processing_SLR_pdf_single_agent(pdf_path, paper_title)
+                        
+                        # DEMO MODES (for testing):
                         # raw_result, ocr = demo_output(pdf_path, paper_title)
                         # raw_result, ocr = demo_output2(pdf_path, paper_title)
 
@@ -118,7 +131,7 @@ def index():
                         return render_template_string(final_output, raw_result=raw_result)
                         
                     except Exception as e:
-                        logger.error(f"Error processing PDF: {str(e)}")
+                        logger.error(f"Error processing PDF: {str(e)}\n{traceback.format_exc()}")
                         return f"Error processing PDF: {str(e)}", 500
 
                 except Exception as e:

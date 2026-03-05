@@ -31,10 +31,12 @@ wheels/
 uploads/
 results/
 output/
+slr-papers/
 
 # IDE
 .vscode/
 .idea/
+.cursor/
 *.swp
 *.swo
 

@@ -14,8 +14,12 @@ def format_societies_output(societies_output):
 
         per_agent_with_names = ""
         for j in range(len(per_agent_part)):
-            agent_name = agents[j]["Agent_Name"]
-            agent_role = agents[j]["Agent_Role"]
+            if j < len(agents):
+                agent_name = agents[j]["Agent_Name"]
+                agent_role = agents[j]["Agent_Role"]
+            else:
+                agent_name = f"Agent {j + 1}"
+                agent_role = "Evaluator"
             agent_part = per_agent_part[j]
             per_agent_with_names += (
                 f"Name: *{agent_name}*, Role: *{agent_role}*\n"

@@ -1,8 +1,12 @@
 from backend.agents.Agents import create_all_workforces
-from backend.utils.utils import WorkForce_task, extract_content
+from backend.utils.utils import WorkForce_task, extract_content, build_overall_summary
 from backend.utils.progress_manager import progress_manager
 from backend.config.configs import SOCIETIES_NAMES
+from backend.personas import roles
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Start Flask server for progress updates if not already started
 try:
@@ -39,11 +43,26 @@ def start_processing_SLR_pdf(paper_path: str, paper_title):
         # Process the task
         res = wf.process_task(wf_task)
         
-        # Store results
-        results[wf_index] = {
-            "overall_result": res.result,
-            "per_agent_result": [sub.result for sub in res.subtasks],
-        }
+        # Store results — build clean overall summary from individual agent outputs
+        try:
+            expected_count = len(roles.get(str(wf_index), []))
+            all_subtasks = [sub.result for sub in res.subtasks]
+            # The CAMEL Workforce appends the coordinator's combined result as
+            # an extra subtask. Trim to only the actual agent results.
+            per_agent = all_subtasks[:expected_count] if expected_count > 0 else all_subtasks
+            results[wf_index] = {
+                "overall_result": build_overall_summary(per_agent, str(wf_index)),
+                "per_agent_result": per_agent,
+            }
+        except (IndexError, AttributeError, TypeError) as e:
+            logger.error(
+                f"Error processing subtasks for {SOCIETIES_NAMES[s_name_idx]} Society: {e}. "
+                f"Falling back to overall result only."
+            )
+            results[wf_index] = {
+                "overall_result": res.result,
+                "per_agent_result": [res.result],
+            }
         
         progress_manager.update_progress(f"{SOCIETIES_NAMES[s_name_idx]} Society analysis complete. Moving to next society...")
         wf_index += 1

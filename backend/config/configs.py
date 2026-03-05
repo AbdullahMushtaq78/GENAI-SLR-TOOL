@@ -15,15 +15,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 PLATFORM = ModelPlatformType.OPENAI
-MODEL = ModelType.GPT_4_1
-TEMPERATURE = 0.0
+MODEL = ModelType.GPT_5_2
+TEMPERATURE = 1.0
 MESSAGES_WINDOW = 50
 
 # =======================
 #         SLR-GPT
 # =======================
 SLR_GPT_PLATFORM = ModelPlatformType.OPENAI
-SLR_GPT_MODEL = ModelType.GPT_4_1
+SLR_GPT_MODEL = ModelType.GPT_5_2
 SLR_GPT_TEMPERATURE = 1.0
 SLR_GPT_MESSAGES_WINDOW = 100
 
